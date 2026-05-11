@@ -1,0 +1,729 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#01696f" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Pantry Keeper" />
+  <title>Pantry Keeper</title>
+  <link href="https://api.fontshare.com/v2/css?f[]=satoshi@400,500,700&display=swap" rel="stylesheet">
+  <style>
+    :root, [data-theme="light"] {
+      --text-xs: clamp(.75rem,.7rem + .25vw,.875rem);
+      --text-sm: clamp(.875rem,.8rem + .35vw,1rem);
+      --text-base: clamp(1rem,.95rem + .25vw,1.125rem);
+      --text-lg: clamp(1.125rem,1rem + .75vw,1.5rem);
+      --text-xl: clamp(1.5rem,1.2rem + 1.25vw,2.25rem);
+      --space-1:.25rem; --space-2:.5rem; --space-3:.75rem; --space-4:1rem; --space-5:1.25rem; --space-6:1.5rem; --space-8:2rem; --space-10:2.5rem; --space-12:3rem;
+      --color-bg:#f7f6f2; --color-surface:#f9f8f5; --color-surface-2:#fbfbf9; --color-surface-offset:#f3f0ec; --color-border:#d4d1ca; --color-divider:#dcd9d5;
+      --color-text:#28251d; --color-text-muted:#6d6a64; --color-text-faint:#9b9892; --color-text-inverse:#f9f8f4;
+      --color-primary:#01696f; --color-primary-hover:#0c4e54; --color-primary-highlight:#cedcd8;
+      --color-warning:#964219; --color-warning-highlight:#ead7cb;
+      --color-error:#a12c7b; --color-error-highlight:#e9d6e2;
+      --color-success:#437a22; --color-success-highlight:#dce8d5;
+      --radius-sm:.5rem; --radius-md:.75rem; --radius-lg:1rem; --radius-xl:1.25rem; --radius-full:9999px;
+      --shadow-sm:0 1px 2px rgba(0,0,0,.06); --shadow-md:0 10px 24px rgba(0,0,0,.08);
+      --font-body:'Satoshi', -apple-system, BlinkMacSystemFont, sans-serif;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+    [data-theme="dark"] {
+      --color-bg:#171614; --color-surface:#1c1b19; --color-surface-2:#201f1d; --color-surface-offset:#252320; --color-border:#393836; --color-divider:#2a2927;
+      --color-text:#ece9e2; --color-text-muted:#b7b2aa; --color-text-faint:#8d877f; --color-text-inverse:#171614;
+      --color-primary:#4f98a3; --color-primary-hover:#63aab4; --color-primary-highlight:#253437;
+      --color-warning:#d28a58; --color-warning-highlight:#4b372c;
+      --color-error:#d163a7; --color-error-highlight:#4c3444;
+      --color-success:#7bb25a; --color-success-highlight:#314129;
+      --shadow-sm:0 1px 2px rgba(0,0,0,.3); --shadow-md:0 10px 24px rgba(0,0,0,.35);
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; min-height: 100%; background: var(--color-bg); color: var(--color-text); font-family: var(--font-body); }
+    body { font-size: var(--text-base); line-height: 1.5; }
+    button, input, select, textarea { font: inherit; }
+    button { cursor: pointer; border: 0; }
+    input, select, textarea {
+      width: 100%; border: 1px solid rgba(40,37,29,.14); background: var(--color-surface-2); color: var(--color-text);
+      border-radius: var(--radius-md); padding: .9rem 1rem;
+    }
+    [data-theme="dark"] input, [data-theme="dark"] select, [data-theme="dark"] textarea { border-color: rgba(255,255,255,.12); }
+    textarea { min-height: 92px; resize: vertical; }
+    .app { max-width: 1440px; margin: 0 auto; min-height: 100dvh; display: grid; grid-template-columns: 290px 1fr; background: var(--color-bg); }
+    .sidebar { background: var(--color-surface); border-right: 1px solid var(--color-divider); padding: calc(var(--space-6) + var(--safe-top)) var(--space-4) calc(var(--space-6) + var(--safe-bottom)); position: sticky; top: 0; height: 100dvh; overflow-y: auto; }
+    .brand { display:flex; align-items:center; gap:.9rem; margin-bottom: var(--space-8); }
+    .brand svg { width: 40px; height: 40px; color: var(--color-primary); }
+    .brand h1 { font-size: var(--text-lg); line-height:1.1; margin:0; }
+    .brand p { margin:.15rem 0 0; color: var(--color-text-muted); font-size: var(--text-sm); }
+    .nav { display:grid; gap:.5rem; }
+    .nav button { text-align:left; background: transparent; color: var(--color-text); padding: .85rem 1rem; border-radius: var(--radius-md); font-size: var(--text-sm); display:flex; align-items:center; justify-content:space-between; }
+    .nav button.active { background: var(--color-primary-highlight); color: var(--color-primary); font-weight: 700; }
+    .theme-toggle, .ghost, .primary, .secondary, .chip, .danger { min-height: 44px; }
+    .theme-toggle, .ghost, .secondary, .chip { background: var(--color-surface-2); color: var(--color-text); border:1px solid var(--color-border); border-radius: var(--radius-full); padding: .75rem 1rem; }
+    .primary { background: var(--color-primary); color: var(--color-text-inverse); border-radius: var(--radius-full); padding: .85rem 1.15rem; font-weight:700; }
+    .primary:hover { background: var(--color-primary-hover); }
+    .secondary { font-weight: 600; }
+    .danger { background: var(--color-error-highlight); color: var(--color-error); border-radius: var(--radius-full); padding: .8rem 1rem; }
+    .content { min-width: 0; }
+    .topbar { position: sticky; top: 0; z-index: 20; backdrop-filter: blur(16px); background: color-mix(in srgb, var(--color-bg) 88%, transparent); border-bottom: 1px solid var(--color-divider); padding: calc(.75rem + var(--safe-top)) var(--space-4) .85rem; }
+    .topbar-row { display:flex; gap:.75rem; align-items:center; justify-content:space-between; flex-wrap:wrap; }
+    .search-wrap { flex:1; position: relative; min-width: 220px; }
+    .search-wrap input { padding-left: 2.7rem; }
+    .search-wrap .icon { position:absolute; left: .95rem; top: 50%; transform: translateY(-50%); color: var(--color-text-muted); }
+    .page { padding: var(--space-4); display:none; }
+    .page.active { display:block; }
+    .stack { display:grid; gap: var(--space-4); }
+    .panel { background: var(--color-surface); border:1px solid var(--color-divider); border-radius: var(--radius-xl); box-shadow: var(--shadow-sm); padding: var(--space-4); }
+    .hero { display:grid; grid-template-columns: 1.4fr 1fr; gap: var(--space-4); }
+    .hero h2 { margin:0 0 .4rem; font-size: var(--text-xl); line-height:1.05; }
+    .hero p { margin:.35rem 0 0; color: var(--color-text-muted); max-width: 58ch; }
+    .stats { display:grid; grid-template-columns: repeat(4, 1fr); gap: var(--space-4); }
+    .stat .label { color: var(--color-text-muted); font-size: var(--text-sm); }
+    .stat .value { font-size: var(--text-xl); font-weight:700; margin-top:.35rem; font-variant-numeric: tabular-nums; }
+    .grid-2 { display:grid; grid-template-columns: 1.1fr .9fr; gap: var(--space-4); }
+    .grid-3 { display:grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-4); }
+    .section-title { display:flex; align-items:center; justify-content:space-between; gap:1rem; margin-bottom: .9rem; flex-wrap:wrap; }
+    .section-title h3 { margin:0; font-size: var(--text-lg); }
+    .muted { color: var(--color-text-muted); }
+    .tiny { font-size: var(--text-xs); color: var(--color-text-muted); }
+    .badge { display:inline-flex; align-items:center; gap:.4rem; border-radius: var(--radius-full); padding:.35rem .7rem; font-size: var(--text-xs); font-weight:700; }
+    .good { background: var(--color-success-highlight); color: var(--color-success); }
+    .warn { background: var(--color-warning-highlight); color: var(--color-warning); }
+    .bad { background: var(--color-error-highlight); color: var(--color-error); }
+    .table-wrap { overflow:auto; border-radius: var(--radius-lg); border:1px solid var(--color-divider); }
+    table { width:100%; border-collapse: collapse; font-size: var(--text-sm); }
+    th, td { padding: .9rem .85rem; border-bottom: 1px solid var(--color-divider); text-align:left; vertical-align: top; }
+    th { position: sticky; top: 0; background: var(--color-surface-2); z-index: 2; font-size: var(--text-xs); text-transform: uppercase; letter-spacing: .06em; color: var(--color-text-muted); }
+    tr:last-child td { border-bottom: 0; }
+    .row-actions { display:flex; gap:.5rem; flex-wrap:wrap; }
+    .row-actions button, .row-actions label { padding:.55rem .85rem; border-radius: var(--radius-full); background: var(--color-surface-2); border:1px solid var(--color-border); color: var(--color-text); display:inline-flex; align-items:center; justify-content:center; min-height:44px; }
+    .toolbar { display:flex; flex-wrap:wrap; gap:.75rem; }
+    .toolbar > * { flex: 1 1 180px; }
+    .form-grid { display:grid; grid-template-columns: repeat(2, 1fr); gap: var(--space-4); }
+    .form-grid .full { grid-column: 1 / -1; }
+    label.field { display:grid; gap:.45rem; font-size: var(--text-sm); font-weight:600; }
+    .zones { display:grid; grid-template-columns: repeat(5, 1fr); gap: .75rem; }
+    .zone-card { background: var(--color-surface-2); border:1px solid var(--color-divider); border-radius: var(--radius-lg); padding: .95rem; }
+    .zone-card strong { display:block; margin-bottom:.4rem; }
+    .pill-list { display:flex; flex-wrap: wrap; gap: .6rem; }
+    .chip.active { background: var(--color-primary-highlight); border-color: transparent; color: var(--color-primary); font-weight:700; }
+    .recipe-box, .scanner-box { background: var(--color-surface-2); border:1px dashed var(--color-border); border-radius: var(--radius-lg); padding: var(--space-4); }
+    .empty { text-align:center; padding: var(--space-8) var(--space-4); color: var(--color-text-muted); }
+    .footer-note { color: var(--color-text-muted); font-size: var(--text-xs); }
+    .scanner-box video, #scannerRegion { width: 100%; min-height: 220px; border-radius: var(--radius-lg); overflow: hidden; background: #111; }
+    .status-line { font-size: var(--text-sm); color: var(--color-text-muted); }
+    .mobile-bar { display:none; }
+    .menu-btn { display:none; }
+    .sidebar.open { transform: translateX(0); }
+    .overlay { display:none; }
+    .overlay.show { display:block; position:fixed; inset:0; background:rgba(0,0,0,.32); z-index:25; }
+    .inline-code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .95em; }
+    @media (max-width: 980px) {
+      .app { grid-template-columns: 1fr; }
+      .sidebar { position: fixed; left: 0; top: 0; width: min(86vw, 320px); z-index: 30; transform: translateX(-105%); transition: transform .2s ease; box-shadow: var(--shadow-md); }
+      .menu-btn { display:inline-flex; align-items:center; justify-content:center; width:44px; height:44px; border-radius:50%; background: var(--color-surface); border:1px solid var(--color-border); color: var(--color-text); }
+      .hero, .grid-2, .stats, .grid-3, .form-grid, .zones { grid-template-columns: 1fr; }
+      .mobile-bar { display:grid; grid-template-columns: repeat(5, 1fr); gap:.5rem; position: sticky; bottom: 0; background: color-mix(in srgb, var(--color-surface) 92%, transparent); border-top:1px solid var(--color-divider); padding: .7rem .75rem calc(.7rem + var(--safe-bottom)); backdrop-filter: blur(16px); z-index: 18; }
+      .mobile-bar button { min-height: 48px; border-radius: var(--radius-md); background: transparent; color: var(--color-text-muted); font-size: var(--text-xs); }
+      .mobile-bar button.active { background: var(--color-primary-highlight); color: var(--color-primary); font-weight:700; }
+    }
+  </style>
+</head>
+<body>
+  <div class="overlay" id="overlay"></div>
+  <div class="app">
+    <aside class="sidebar" id="sidebar">
+      <div class="brand">
+        <svg viewBox="0 0 64 64" fill="none" aria-label="Pantry Keeper logo">
+          <rect x="10" y="10" width="44" height="44" rx="16" stroke="currentColor" stroke-width="4"></rect>
+          <path d="M23 34c0-8 4-14 9-18 5 4 9 10 9 18 0 7-4 12-9 14-5-2-9-7-9-14Z" fill="currentColor" opacity=".16"></path>
+          <path d="M32 18v28M23 31c4 2 7 2 9 0 2 2 5 2 9 0" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"></path>
+        </svg>
+        <div>
+          <h1>Pantry Keeper</h1>
+          <p>Inventory, barcode, CSV, recipes</p>
+        </div>
+      </div>
+      <nav class="nav" id="nav"></nav>
+      <div class="stack" style="margin-top:2rem;">
+        <button class="theme-toggle" id="themeToggle">Toggle theme</button>
+        <button class="secondary" id="seedDemo">Load demo items</button>
+        <button class="secondary" id="exportCsvBtn">Export CSV</button>
+        <label class="ghost" for="csvImportInput">Import CSV</label>
+        <input type="file" id="csvImportInput" accept=".csv,text/csv" hidden />
+        <button class="ghost" id="clearAll">Clear inventory</button>
+        <p class="footer-note">On iPhone, install from Safari. Camera barcode scan may ask for permission each session in iOS home-screen web apps.</p>
+      </div>
+    </aside>
+
+    <main class="content">
+      <header class="topbar">
+        <div class="topbar-row">
+          <button class="menu-btn" id="menuBtn" aria-label="Open menu">☰</button>
+          <div class="search-wrap">
+            <span class="icon">⌕</span>
+            <input id="globalSearch" type="search" placeholder="Search all inventory, notes, and locations" />
+          </div>
+          <div class="row-actions">
+            <button class="secondary" id="openScanner">Scan barcode</button>
+            <button class="primary" id="quickAdd">Add item</button>
+          </div>
+        </div>
+      </header>
+
+      <section class="page active stack" data-page="dashboard">
+        <div class="hero">
+          <div class="panel">
+            <h2>Use what you already have.</h2>
+            <p>Track your deep freezer, pantry, refrigerator, freezer, and deep pantry in one searchable tool. Sort by expiration, storage date, or oldest item first so food gets used before it gets lost.</p>
+            <div class="pill-list" style="margin-top:1rem;">
+              <button class="chip" data-filter-shortcut="expiring">Expiring soon</button>
+              <button class="chip" data-filter-shortcut="freezer">Freezer</button>
+              <button class="chip" data-filter-shortcut="deep-pantry">Deep pantry</button>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="section-title"><h3>Need attention</h3><span class="badge warn" id="attentionCount">0 items</span></div>
+            <div id="attentionList" class="stack"></div>
+          </div>
+        </div>
+        <div class="stats">
+          <div class="panel stat"><div class="label">Total items</div><div class="value" id="statItems">0</div></div>
+          <div class="panel stat"><div class="label">Expiring in 7 days</div><div class="value" id="statSoon">0</div></div>
+          <div class="panel stat"><div class="label">Recipe picks</div><div class="value" id="statRecipe">0</div></div>
+          <div class="panel stat"><div class="label">Zones in use</div><div class="value" id="statZones">0</div></div>
+        </div>
+        <div class="grid-2">
+          <div class="panel">
+            <div class="section-title"><h3>By storage zone</h3><span class="tiny">Tap Add item to start</span></div>
+            <div class="zones" id="zonesGrid"></div>
+          </div>
+          <div class="panel">
+            <div class="section-title"><h3>What to cook next</h3><span class="tiny">Selected from inventory</span></div>
+            <div class="recipe-box stack">
+              <div id="recipeSelectionSummary" class="muted">No items selected yet.</div>
+              <div class="row-actions">
+                <button id="copyPrompt">Copy AI prompt</button>
+                <button id="openRecipes">Open recipe builder</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="page stack" data-page="inventory">
+        <div class="panel stack">
+          <div class="section-title"><h3>Inventory</h3><span class="tiny" id="inventoryCount">0 items shown</span></div>
+          <div class="toolbar">
+            <select id="filterLocation"><option value="">All locations</option></select>
+            <select id="filterStatus"><option value="">All statuses</option><option value="expiring">Expiring soon</option><option value="expired">Expired</option><option value="fresh">Fresh</option></select>
+            <select id="sortBy"><option value="date">Sort by nearest date</option><option value="name">Sort by name</option><option value="location">Sort by location</option><option value="oldest">Sort by oldest added</option></select>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Item</th><th>Location</th><th>Qty</th><th>Dates</th><th>Status</th><th>Barcode</th><th>Recipe</th><th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="inventoryTable"></tbody>
+            </table>
+          </div>
+          <div id="inventoryEmpty" class="empty" hidden>No items match your current search or filters.</div>
+        </div>
+      </section>
+
+      <section class="page stack" data-page="add">
+        <div class="grid-2">
+          <div class="panel stack">
+            <div class="section-title"><h3 id="formTitle">Add item</h3><span class="tiny">Capture quantity, dates, location, and barcode</span></div>
+            <form id="itemForm" class="form-grid">
+              <input type="hidden" id="itemId" />
+              <label class="field">Item name<input id="itemName" required placeholder="Chicken broth, blueberries, chili oil" /></label>
+              <label class="field">Storage location
+                <select id="itemLocation" required><option value="">Choose one</option></select>
+              </label>
+              <label class="field">Quantity<input id="itemQuantity" type="number" min="0" step="0.01" placeholder="1" /></label>
+              <label class="field">Unit<input id="itemUnit" placeholder="bag, jar, lb, oz, container" /></label>
+              <label class="field">Date added<input id="itemAdded" type="date" /></label>
+              <label class="field">Expiration / best-by<input id="itemExpiry" type="date" /></label>
+              <label class="field">Storage / freeze date<input id="itemStored" type="date" /></label>
+              <label class="field">Category<input id="itemCategory" placeholder="protein, produce, canned, snack" /></label>
+              <label class="field">Barcode<input id="itemBarcode" placeholder="Optional UPC / EAN" /></label>
+              <label class="field">Brand<input id="itemBrand" placeholder="Optional brand" /></label>
+              <label class="field full">Notes<textarea id="itemNotes" placeholder="Open package, homemade stock, half used, from Costco"></textarea></label>
+              <div class="full row-actions">
+                <button type="submit" class="primary">Save item</button>
+                <button type="button" class="secondary" id="resetForm">Reset</button>
+              </div>
+            </form>
+          </div>
+          <div class="panel stack">
+            <div class="section-title"><h3>Barcode scanner</h3><span class="tiny">Live scan or photo import</span></div>
+            <div class="scanner-box stack">
+              <div id="scannerRegion"></div>
+              <div class="row-actions">
+                <button id="startScan" type="button" class="primary">Start camera scan</button>
+                <button id="stopScan" type="button" class="secondary">Stop scan</button>
+                <label for="scanImageInput">Scan from image</label>
+                <input id="scanImageInput" type="file" accept="image/*" hidden />
+              </div>
+              <div class="status-line" id="scannerStatus">Scanner idle.</div>
+              <div class="status-line">Detected barcode: <span class="inline-code" id="scannerResult">—</span></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="page stack" data-page="recipes">
+        <div class="grid-2">
+          <div class="panel stack">
+            <div class="section-title"><h3>Recipe builder</h3><span class="tiny">Select inventory items to send to AI</span></div>
+            <div id="recipePickList" class="stack"></div>
+          </div>
+          <div class="panel stack">
+            <div class="section-title"><h3>AI prompt</h3><span class="tiny">Paste into ChatGPT or another recipe tool</span></div>
+            <label class="field">Meal style
+              <select id="recipeStyle">
+                <option>Weeknight dinner</option>
+                <option>Healthy high-protein meal</option>
+                <option>Low-effort lunch</option>
+                <option>Creative pantry challenge</option>
+                <option>Use freezer items first</option>
+              </select>
+            </label>
+            <label class="field">Constraints<textarea id="recipeConstraints">Prioritize items expiring soon, suggest minimal extra ingredients, and include 5 creative recipe ideas.</textarea></label>
+            <div class="recipe-box"><div id="promptPreview" class="muted"></div></div>
+            <div class="row-actions">
+              <button id="copyPrompt2" class="primary" type="button">Copy prompt</button>
+              <button id="copyItems" class="secondary" type="button">Copy ingredient list</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="page stack" data-page="tools">
+        <div class="grid-2">
+          <div class="panel stack">
+            <div class="section-title"><h3>CSV tools</h3><span class="tiny">Backup or migrate your inventory</span></div>
+            <p class="muted">Import a CSV with these columns: <span class="inline-code">name,location,quantity,unit,added,expiry,stored,category,barcode,brand,notes</span>.</p>
+            <div class="row-actions">
+              <button id="exportCsvBtn2" class="primary" type="button">Export current CSV</button>
+              <label for="csvImportInput2">Import CSV file</label>
+              <input type="file" id="csvImportInput2" accept=".csv,text/csv" hidden />
+              <button id="downloadTemplate" class="secondary" type="button">Download template</button>
+            </div>
+            <div class="status-line" id="csvStatus">No recent CSV action.</div>
+          </div>
+          <div class="panel stack">
+            <div class="section-title"><h3>Barcode notes</h3><span class="tiny">What works best on iPhone</span></div>
+            <ul class="muted" style="margin:0; padding-left:1.2rem; display:grid; gap:.6rem;">
+              <li>Use the live camera scan first for packaged pantry and freezer items.</li>
+              <li>If camera access is awkward, use the photo option to scan from an image of the barcode.</li>
+              <li>Barcode capture fills the barcode field automatically, but item names still need manual confirmation.</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <div class="mobile-bar" id="mobileBar"></div>
+    </main>
+  </div>
+
+  <script src="https://unpkg.com/html5-qrcode" defer></script>
+  <script>
+    const STORAGE_KEY = 'pantryKeeperInventoryV2';
+    const locations = ['Deep freezer', 'Freezer', 'Refrigerator', 'Pantry', 'Deep pantry'];
+    const pages = [
+      { id: 'dashboard', label: 'Dashboard' },
+      { id: 'inventory', label: 'Inventory' },
+      { id: 'add', label: 'Add item' },
+      { id: 'recipes', label: 'Recipes' },
+      { id: 'tools', label: 'Tools' }
+    ];
+
+    const state = {
+      items: [], activePage: 'dashboard', search: '', filterLocation: '', filterStatus: '', sortBy: 'date', recipeSelected: new Set(), editingId: null,
+      scanner: null, scannerRunning: false
+    };
+
+    const qs = s => document.querySelector(s);
+    const qsa = s => [...document.querySelectorAll(s)];
+    const today = () => new Date().toISOString().slice(0,10);
+    const toDate = v => v ? new Date(v + 'T00:00:00') : null;
+    const daysBetween = date => Math.ceil((date - new Date(new Date().toDateString())) / 86400000);
+    const uid = () => 'id-' + Math.random().toString(36).slice(2, 10);
+
+    function save() { localStorage.setItem(STORAGE_KEY, JSON.stringify({ items: state.items, recipeSelected: [...state.recipeSelected] })); }
+    function load() {
+      try {
+        const raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+        state.items = Array.isArray(raw.items) ? raw.items : [];
+        state.recipeSelected = new Set(Array.isArray(raw.recipeSelected) ? raw.recipeSelected : []);
+      } catch { state.items = []; state.recipeSelected = new Set(); }
+    }
+
+    function statusFor(item) {
+      const date = toDate(item.expiry || item.stored || item.added);
+      if (!date) return { label: 'No date', tone: 'good', rank: 3 };
+      const diff = daysBetween(date);
+      if (diff < 0) return { label: 'Expired', tone: 'bad', rank: 0 };
+      if (diff <= 7) return { label: 'Use soon', tone: 'warn', rank: 1 };
+      return { label: 'Fresh', tone: 'good', rank: 2 };
+    }
+
+    function filteredItems() {
+      const term = state.search.trim().toLowerCase();
+      const list = state.items.filter(item => {
+        const hay = [item.name, item.location, item.notes, item.category, item.unit, item.barcode, item.brand].join(' ').toLowerCase();
+        const status = statusFor(item);
+        const matchesSearch = !term || hay.includes(term);
+        const matchesLocation = !state.filterLocation || item.location === state.filterLocation;
+        const matchesStatus = !state.filterStatus ||
+          (state.filterStatus === 'expired' && status.label === 'Expired') ||
+          (state.filterStatus === 'expiring' && status.label === 'Use soon') ||
+          (state.filterStatus === 'fresh' && status.label === 'Fresh');
+        return matchesSearch && matchesLocation && matchesStatus;
+      });
+      return list.sort((a, b) => {
+        if (state.sortBy === 'name') return a.name.localeCompare(b.name);
+        if (state.sortBy === 'location') return a.location.localeCompare(b.location);
+        if (state.sortBy === 'oldest') return (toDate(a.added) || new Date(8640000000000000)) - (toDate(b.added) || new Date(8640000000000000));
+        const da = toDate(a.expiry || a.stored || a.added) || new Date(8640000000000000);
+        const db = toDate(b.expiry || b.stored || b.added) || new Date(8640000000000000);
+        return da - db;
+      });
+    }
+
+    function recipePrompt() {
+      const style = qs('#recipeStyle').value;
+      const constraints = qs('#recipeConstraints').value.trim();
+      const selected = state.items.filter(i => state.recipeSelected.has(i.id));
+      if (!selected.length) return 'Select inventory items to generate a recipe prompt.';
+      const ingredients = selected.map(i => `${i.quantity || 1} ${i.unit || 'item'} ${i.name}`.replace(/^1 item /, '')).join(', ');
+      const expiring = selected.filter(i => ['Expired', 'Use soon'].includes(statusFor(i).label)).map(i => i.name).join(', ');
+      return `Create 5 ${style.toLowerCase()} ideas using these ingredients: ${ingredients}. ${constraints}${expiring ? ` Prioritize these first because they need to be used soon: ${expiring}.` : ''} For each idea, list required extra ingredients, quick steps, and one make-ahead or freezer tip.`;
+    }
+
+    function csvEscape(value) {
+      const v = value == null ? '' : String(value);
+      return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v;
+    }
+
+    function exportCsv() {
+      const headers = ['name','location','quantity','unit','added','expiry','stored','category','barcode','brand','notes'];
+      const rows = state.items.map(item => headers.map(h => csvEscape(item[h] ?? '')).join(','));
+      const csv = [headers.join(','), ...rows].join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `pantry-keeper-${today()}.csv`;
+      a.click();
+      qs('#csvStatus').textContent = `Exported ${state.items.length} items.`;
+    }
+
+    function parseCsvLine(line) {
+      const result = []; let cur = ''; let inQuotes = false;
+      for (let i = 0; i < line.length; i++) {
+        const ch = line[i];
+        if (ch === '"') {
+          if (inQuotes && line[i + 1] === '"') { cur += '"'; i++; }
+          else inQuotes = !inQuotes;
+        } else if (ch === ',' && !inQuotes) {
+          result.push(cur); cur = '';
+        } else cur += ch;
+      }
+      result.push(cur);
+      return result;
+    }
+
+    function importCsvFile(file) {
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = e => {
+        const text = e.target.result.replace(/\r/g, '');
+        const lines = text.split('\n').filter(Boolean);
+        if (lines.length < 2) { qs('#csvStatus').textContent = 'CSV appears empty.'; return; }
+        const headers = parseCsvLine(lines[0]).map(h => h.trim().toLowerCase());
+        const imported = [];
+        for (const line of lines.slice(1)) {
+          const cols = parseCsvLine(line);
+          const row = Object.fromEntries(headers.map((h, i) => [h, cols[i] || '']));
+          if (!row.name) continue;
+          imported.push({
+            id: uid(),
+            name: row.name.trim(),
+            location: locations.includes(row.location) ? row.location : 'Pantry',
+            quantity: row.quantity || '',
+            unit: row.unit || '',
+            added: row.added || today(),
+            expiry: row.expiry || '',
+            stored: row.stored || '',
+            category: row.category || '',
+            barcode: row.barcode || '',
+            brand: row.brand || '',
+            notes: row.notes || ''
+          });
+        }
+        state.items = imported;
+        save(); renderAll();
+        qs('#csvStatus').textContent = `Imported ${imported.length} items.`;
+        setPage('inventory');
+      };
+      reader.readAsText(file);
+    }
+
+    function downloadTemplate() {
+      const template = 'name,location,quantity,unit,added,expiry,stored,category,barcode,brand,notes\nChicken broth,Pantry,2,cartons,2026-05-11,2026-06-20,2026-05-11,soup base,012345678905,Pacific Foods,Lower shelf\n';
+      const blob = new Blob([template], { type: 'text/csv;charset=utf-8;' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'pantry-keeper-template.csv';
+      a.click();
+      qs('#csvStatus').textContent = 'Downloaded template CSV.';
+    }
+
+    function renderNav() {
+      const nav = qs('#nav'); const mobile = qs('#mobileBar'); nav.innerHTML = ''; mobile.innerHTML = '';
+      pages.forEach(page => {
+        const btn = document.createElement('button');
+        btn.textContent = page.label; btn.className = page.id === state.activePage ? 'active' : ''; btn.onclick = () => setPage(page.id); nav.appendChild(btn);
+        const m = document.createElement('button');
+        m.textContent = page.label.replace(' item', ''); m.className = page.id === state.activePage ? 'active' : ''; m.onclick = () => setPage(page.id); mobile.appendChild(m);
+      });
+    }
+
+    function setPage(id) {
+      state.activePage = id;
+      qsa('.page').forEach(p => p.classList.toggle('active', p.dataset.page === id));
+      renderNav(); closeMenu();
+      if (id === 'recipes') renderRecipePicks();
+      if (id !== 'add') stopScanner();
+    }
+
+    function renderFilters() {
+      const locSelects = [qs('#filterLocation'), qs('#itemLocation')];
+      locSelects.forEach(sel => {
+        const current = sel.value;
+        sel.innerHTML = sel.id === 'filterLocation' ? '<option value="">All locations</option>' : '<option value="">Choose one</option>';
+        locations.forEach(loc => { const opt = document.createElement('option'); opt.value = loc; opt.textContent = loc; sel.appendChild(opt); });
+        sel.value = current;
+      });
+    }
+
+    function renderDashboard() {
+      const items = state.items;
+      const statuses = items.map(statusFor);
+      qs('#statItems').textContent = items.length;
+      qs('#statSoon').textContent = statuses.filter(s => s.label === 'Use soon').length;
+      qs('#statRecipe').textContent = state.recipeSelected.size;
+      qs('#statZones').textContent = new Set(items.map(i => i.location)).size;
+      const urgent = items.filter(i => ['Expired', 'Use soon'].includes(statusFor(i).label)).sort((a,b) => statusFor(a).rank - statusFor(b).rank).slice(0,5);
+      qs('#attentionCount').textContent = `${urgent.length} items`;
+      qs('#attentionList').innerHTML = urgent.length ? urgent.map(item => {
+        const st = statusFor(item);
+        return `<div class="panel" style="padding:.85rem; background:var(--color-surface-2)"><div style="display:flex;justify-content:space-between;gap:1rem;align-items:start;"><div><strong>${item.name}</strong><div class="tiny">${item.location} · ${item.quantity || 1} ${item.unit || ''}</div></div><span class="badge ${st.tone}">${st.label}</span></div></div>`;
+      }).join('') : '<div class="empty">Nothing urgent right now.</div>';
+      qs('#zonesGrid').innerHTML = locations.map(loc => {
+        const count = items.filter(i => i.location === loc).length;
+        const soon = items.filter(i => i.location === loc && ['Expired', 'Use soon'].includes(statusFor(i).label)).length;
+        return `<div class="zone-card"><strong>${loc}</strong><div>${count} items</div><div class="tiny">${soon} need attention</div></div>`;
+      }).join('');
+      const selected = state.items.filter(i => state.recipeSelected.has(i.id)).map(i => i.name);
+      qs('#recipeSelectionSummary').textContent = selected.length ? selected.join(', ') : 'No items selected yet.';
+    }
+
+    function renderInventory() {
+      const rows = filteredItems();
+      qs('#inventoryCount').textContent = `${rows.length} items shown`;
+      qs('#inventoryEmpty').hidden = rows.length !== 0;
+      qs('#inventoryTable').innerHTML = rows.map(item => {
+        const st = statusFor(item); const selected = state.recipeSelected.has(item.id);
+        return `<tr>
+          <td><strong>${item.name}</strong><div class="tiny">${item.category || 'Uncategorized'}${item.notes ? ` · ${item.notes}` : ''}</div></td>
+          <td>${item.location}</td>
+          <td>${item.quantity || 1} ${item.unit || ''}</td>
+          <td><div>Added: ${item.added || '—'}</div><div>Stored: ${item.stored || '—'}</div><div>Expires: ${item.expiry || '—'}</div></td>
+          <td><span class="badge ${st.tone}">${st.label}</span></td>
+          <td>${item.barcode ? `<span class="inline-code">${item.barcode}</span>` : '—'}</td>
+          <td><button onclick="toggleRecipe('${item.id}')" class="${selected ? 'primary' : 'secondary'}">${selected ? 'Selected' : 'Pick'}</button></td>
+          <td><div class="row-actions"><button onclick="editItem('${item.id}')">Edit</button><button onclick="duplicateItem('${item.id}')">Duplicate</button><button onclick="deleteItem('${item.id}')">Delete</button></div></td>
+        </tr>`;
+      }).join('');
+    }
+
+    function renderRecipePicks() {
+      const wrap = qs('#recipePickList');
+      if (!state.items.length) wrap.innerHTML = '<div class="empty">Add inventory items first.</div>';
+      else wrap.innerHTML = state.items.map(item => {
+        const st = statusFor(item); const selected = state.recipeSelected.has(item.id);
+        return `<label class="panel" style="padding:1rem; background:var(--color-surface-2)"><div style="display:flex; gap:.8rem; align-items:start;"><input type="checkbox" ${selected ? 'checked' : ''} onchange="toggleRecipe('${item.id}')" style="width:22px;height:22px;margin-top:.15rem;"><div><strong>${item.name}</strong><div class="tiny">${item.location} · ${item.quantity || 1} ${item.unit || ''}</div><div style="margin-top:.35rem;"><span class="badge ${st.tone}">${st.label}</span></div></div></div></label>`;
+      }).join('');
+      qs('#promptPreview').textContent = recipePrompt();
+    }
+
+    function fillForm(item) {
+      qs('#itemId').value = item.id || '';
+      qs('#itemName').value = item.name || '';
+      qs('#itemLocation').value = item.location || '';
+      qs('#itemQuantity').value = item.quantity || '';
+      qs('#itemUnit').value = item.unit || '';
+      qs('#itemAdded').value = item.added || today();
+      qs('#itemExpiry').value = item.expiry || '';
+      qs('#itemStored').value = item.stored || '';
+      qs('#itemCategory').value = item.category || '';
+      qs('#itemBarcode').value = item.barcode || '';
+      qs('#itemBrand').value = item.brand || '';
+      qs('#itemNotes').value = item.notes || '';
+    }
+
+    function editItem(id) {
+      const item = state.items.find(i => i.id === id); if (!item) return;
+      state.editingId = id; qs('#formTitle').textContent = 'Edit item'; fillForm(item); setPage('add');
+    }
+    window.editItem = editItem;
+
+    function duplicateItem(id) {
+      const item = state.items.find(i => i.id === id); if (!item) return;
+      const clone = { ...item, id: uid(), added: today() };
+      state.items.unshift(clone); save(); renderAll();
+    }
+    window.duplicateItem = duplicateItem;
+
+    function deleteItem(id) {
+      state.items = state.items.filter(i => i.id !== id); state.recipeSelected.delete(id); save(); renderAll();
+    }
+    window.deleteItem = deleteItem;
+
+    function toggleRecipe(id) {
+      if (state.recipeSelected.has(id)) state.recipeSelected.delete(id); else state.recipeSelected.add(id);
+      save(); renderAll();
+    }
+    window.toggleRecipe = toggleRecipe;
+
+    function resetForm() {
+      qs('#itemForm').reset(); qs('#itemId').value = ''; state.editingId = null; qs('#formTitle').textContent = 'Add item'; qs('#itemAdded').value = today(); qs('#scannerResult').textContent = '—';
+    }
+
+    function renderAll() { renderFilters(); renderNav(); renderDashboard(); renderInventory(); renderRecipePicks(); }
+
+    function seedDemo() {
+      state.items = [
+        { id: uid(), name:'Chicken thighs', location:'Deep freezer', quantity:2, unit:'packs', added:today(), expiry:'2026-05-15', stored:'2026-03-01', category:'protein', barcode:'', brand:'', notes:'vacuum sealed' },
+        { id: uid(), name:'Spinach', location:'Refrigerator', quantity:1, unit:'box', added:today(), expiry:'2026-05-13', stored:'2026-05-09', category:'produce', barcode:'', brand:'', notes:'clamshell' },
+        { id: uid(), name:'Cannellini beans', location:'Pantry', quantity:4, unit:'cans', added:'2026-04-01', expiry:'2027-10-01', stored:'2026-04-01', category:'canned', barcode:'041196910101', brand:'Generic', notes:'' },
+        { id: uid(), name:'Blueberries', location:'Freezer', quantity:1, unit:'bag', added:'2026-05-01', expiry:'2026-06-15', stored:'2026-05-01', category:'fruit', barcode:'', brand:'', notes:'for smoothies' },
+        { id: uid(), name:'Ramen noodles', location:'Deep pantry', quantity:6, unit:'packs', added:'2026-02-02', expiry:'2026-07-02', stored:'2026-02-02', category:'dry goods', barcode:'012345678905', brand:'Nongshim', notes:'quick lunch' }
+      ];
+      state.recipeSelected = new Set([state.items[0].id, state.items[1].id]); save(); renderAll();
+    }
+
+    function copyText(text) { navigator.clipboard.writeText(text).catch(() => alert('Copy failed. Select and copy manually.')); }
+    function openMenu() { qs('#sidebar').classList.add('open'); qs('#overlay').classList.add('show'); }
+    function closeMenu() { qs('#sidebar').classList.remove('open'); qs('#overlay').classList.remove('show'); }
+
+    function setScannerStatus(text) { qs('#scannerStatus').textContent = text; }
+    function handleScanResult(decodedText) {
+      qs('#scannerResult').textContent = decodedText;
+      qs('#itemBarcode').value = decodedText;
+      if (!qs('#itemName').value.trim()) qs('#itemName').focus();
+      setScannerStatus('Barcode captured. Confirm item details and save.');
+      stopScanner();
+    }
+
+    async function startScanner() {
+      setPage('add');
+      if (typeof Html5Qrcode === 'undefined') { setScannerStatus('Scanner library not loaded yet. Try again in a moment.'); return; }
+      if (state.scannerRunning) return;
+      try {
+        state.scanner = state.scanner || new Html5Qrcode('scannerRegion');
+        await state.scanner.start(
+          { facingMode: 'environment' },
+          { fps: 10, qrbox: { width: 250, height: 140 }, rememberLastUsedCamera: true, formatsToSupport: [Html5QrcodeSupportedFormats.UPC_A, Html5QrcodeSupportedFormats.UPC_E, Html5QrcodeSupportedFormats.EAN_13, Html5QrcodeSupportedFormats.EAN_8, Html5QrcodeSupportedFormats.CODE_128, Html5QrcodeSupportedFormats.CODE_39] },
+          decodedText => handleScanResult(decodedText),
+          () => {}
+        );
+        state.scannerRunning = true;
+        setScannerStatus('Camera scanning… point the barcode at the frame.');
+      } catch (err) {
+        setScannerStatus('Unable to start camera scan. Use image scan instead if needed.');
+      }
+    }
+
+    async function stopScanner() {
+      if (!state.scanner || !state.scannerRunning) return;
+      try { await state.scanner.stop(); await state.scanner.clear(); } catch {}
+      state.scannerRunning = false;
+      setScannerStatus('Scanner idle.');
+    }
+
+    async function scanFromImage(file) {
+      setPage('add');
+      if (typeof Html5Qrcode === 'undefined') { setScannerStatus('Scanner library not loaded yet.'); return; }
+      try {
+        state.scanner = state.scanner || new Html5Qrcode('scannerRegion');
+        const result = await state.scanner.scanFile(file, true);
+        handleScanResult(result);
+      } catch {
+        setScannerStatus('No barcode found in that image. Try a clearer photo.');
+      }
+    }
+
+    qs('#globalSearch').addEventListener('input', e => { state.search = e.target.value; renderInventory(); });
+    qs('#filterLocation').addEventListener('change', e => { state.filterLocation = e.target.value; renderInventory(); });
+    qs('#filterStatus').addEventListener('change', e => { state.filterStatus = e.target.value; renderInventory(); });
+    qs('#sortBy').addEventListener('change', e => { state.sortBy = e.target.value; renderInventory(); });
+    qs('#itemForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const item = {
+        id: qs('#itemId').value || uid(),
+        name: qs('#itemName').value.trim(),
+        location: qs('#itemLocation').value,
+        quantity: qs('#itemQuantity').value,
+        unit: qs('#itemUnit').value.trim(),
+        added: qs('#itemAdded').value || today(),
+        expiry: qs('#itemExpiry').value,
+        stored: qs('#itemStored').value,
+        category: qs('#itemCategory').value.trim(),
+        barcode: qs('#itemBarcode').value.trim(),
+        brand: qs('#itemBrand').value.trim(),
+        notes: qs('#itemNotes').value.trim()
+      };
+      const idx = state.items.findIndex(i => i.id === item.id);
+      if (idx >= 0) state.items[idx] = item; else state.items.unshift(item);
+      save(); resetForm(); renderAll(); setPage('inventory');
+    });
+    qs('#resetForm').addEventListener('click', resetForm);
+    qs('#quickAdd').addEventListener('click', () => { resetForm(); setPage('add'); });
+    qs('#openRecipes').addEventListener('click', () => setPage('recipes'));
+    qs('#copyPrompt').addEventListener('click', () => copyText(recipePrompt()));
+    qs('#copyPrompt2').addEventListener('click', () => copyText(recipePrompt()));
+    qs('#copyItems').addEventListener('click', () => copyText(state.items.filter(i => state.recipeSelected.has(i.id)).map(i => i.name).join(', ')));
+    qs('#recipeStyle').addEventListener('change', renderRecipePicks);
+    qs('#recipeConstraints').addEventListener('input', renderRecipePicks);
+    qs('#themeToggle').addEventListener('click', () => { const current = document.documentElement.getAttribute('data-theme'); document.documentElement.setAttribute('data-theme', current === 'dark' ? 'light' : 'dark'); });
+    qs('#seedDemo').addEventListener('click', seedDemo);
+    qs('#clearAll').addEventListener('click', () => { if (!confirm('Clear all inventory items?')) return; state.items = []; state.recipeSelected = new Set(); save(); renderAll(); });
+    qsa('[data-filter-shortcut]').forEach(btn => btn.addEventListener('click', () => {
+      const key = btn.dataset.filterShortcut; setPage('inventory');
+      if (key === 'expiring') { state.filterStatus = 'expiring'; qs('#filterStatus').value = 'expiring'; state.filterLocation = ''; qs('#filterLocation').value = ''; }
+      if (key === 'freezer') { state.filterLocation = 'Freezer'; qs('#filterLocation').value = 'Freezer'; state.filterStatus = ''; qs('#filterStatus').value = ''; }
+      if (key === 'deep-pantry') { state.filterLocation = 'Deep pantry'; qs('#filterLocation').value = 'Deep pantry'; state.filterStatus = ''; qs('#filterStatus').value = ''; }
+      renderInventory();
+    }));
+    qs('#menuBtn').addEventListener('click', openMenu);
+    qs('#overlay').addEventListener('click', closeMenu);
+    qs('#openScanner').addEventListener('click', startScanner);
+    qs('#startScan').addEventListener('click', startScanner);
+    qs('#stopScan').addEventListener('click', stopScanner);
+    qs('#scanImageInput').addEventListener('change', e => scanFromImage(e.target.files[0]));
+    qs('#csvImportInput').addEventListener('change', e => importCsvFile(e.target.files[0]));
+    qs('#csvImportInput2').addEventListener('change', e => importCsvFile(e.target.files[0]));
+    qs('#exportCsvBtn').addEventListener('click', exportCsv);
+    qs('#exportCsvBtn2').addEventListener('click', exportCsv);
+    qs('#downloadTemplate').addEventListener('click', downloadTemplate);
+
+    load(); renderFilters(); resetForm(); if (!state.items.length) seedDemo(); else renderAll();
+  </script>
+</body>
+</html>
