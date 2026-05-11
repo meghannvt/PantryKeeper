@@ -332,7 +332,9 @@
 
   <script src="https://unpkg.com/html5-qrcode" defer></script>
   <script>
-    const STORAGE_KEY = 'pantryKeeperInventoryV2';
+    const STORAGE_NAMESPACE = (window.location.pathname || '/').replace(/[^a-z0-9/_-]/gi, '_');
+const STORAGE_KEY = `PantryKeeper::${STORAGE_NAMESPACE}::inventoryV2`;
+const LEGACY_KEYS = ['pantryKeeperInventoryV2', 'pantryKeeperInventory'];
     const locations = ['Deep freezer', 'Freezer', 'Refrigerator', 'Pantry', 'Deep pantry'];
     const pages = [
       { id: 'dashboard', label: 'Dashboard' },
@@ -356,12 +358,28 @@
 
     function save() { localStorage.setItem(STORAGE_KEY, JSON.stringify({ items: state.items, recipeSelected: [...state.recipeSelected] })); }
     function load() {
-      try {
-        const raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
-        state.items = Array.isArray(raw.items) ? raw.items : [];
-        state.recipeSelected = new Set(Array.isArray(raw.recipeSelected) ? raw.recipeSelected : []);
-      } catch { state.items = []; state.recipeSelected = new Set(); }
+  try {
+    let stored = localStorage.getItem(STORAGE_KEY);
+
+    if (!stored) {
+      for (const legacyKey of LEGACY_KEYS) {
+        const legacy = localStorage.getItem(legacyKey);
+        if (legacy) {
+          stored = legacy;
+          localStorage.setItem(STORAGE_KEY, legacy);
+          break;
+        }
+      }
     }
+
+    const raw = JSON.parse(stored || '{}');
+    state.items = Array.isArray(raw.items) ? raw.items : [];
+    state.recipeSelected = new Set(Array.isArray(raw.recipeSelected) ? raw.recipeSelected : []);
+  } catch {
+    state.items = [];
+    state.recipeSelected = new Set();
+  }
+}
 
     function statusFor(item) {
       const date = toDate(item.expiry || item.stored || item.added);
